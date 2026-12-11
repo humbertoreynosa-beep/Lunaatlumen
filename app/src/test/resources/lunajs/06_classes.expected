@@ -1,0 +1,4 @@
+Rex makes a sound (woof) 42 7 1 true [ 'sit', 'roll' ] Animal(Rex) 4
+Fido 2 true function Dog
+Dog { legs: 4, name: 'Rex', tricks: [ 'sit', 'roll' ] }
+MyErr bad 7 true true MyErr: bad [object Error]

@@ -1,0 +1,12 @@
+const s = "Hello, World";
+console.log(s.length, s.toUpperCase(), s.toLowerCase(), s.indexOf("o"), s.lastIndexOf("o"), s.includes("World"));
+console.log(s.slice(-5), s.slice(2, 5), s.substring(5, 2), s.substr(1, 3), s.charAt(1), s.charCodeAt(1), s.at(-1));
+console.log(s.split(", "), s.split(""), "a,b,,c".split(","), "a1b22c".split(/\d+/), "abc".split(/(b)/));
+console.log("  pad ".trim() + "|", "x".padStart(3, "ab"), "x".padEnd(4, "-"), "ab".repeat(3));
+console.log("a-b-c".replace("-", "+"), "a-b-c".replaceAll("-", "+"), "aXbX".replace(/x/gi, m => m.toLowerCase() + "!"));
+console.log("2020-01-02".replace(/(\d+)-(\d+)-(\d+)/, "$3/$2/$1"), "abc".replace(/(?<first>a)/, "[$<first>]"), "x".replace("x", "$$"));
+console.log("The Quick".match(/[A-Z]/g), "abc".match(/b/).index, "abc".match(/z/), [..."héllo"].length);
+console.log("abc".localeCompare("abd"), "a".localeCompare("B"), "b".localeCompare("a"));
+console.log(`template ${1 + 1} and ${"nested " + `inner ${3}`}`, String(123), String(null), String([1, [2, 3]]), String({}));
+console.log("abc" < "abd", "B" < "a", "10" < "9", 10 < 9, "10" < 9);
+console.log(encodeURIComponent("a b&c/d?é"), decodeURIComponent("%E2%9C%93"));

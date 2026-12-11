@@ -1,0 +1,25 @@
+false [ 'a1', 'once1', 'a2' ]
+attempt 0 failed: boom0
+attempt 1 failed: boom1
+ok@2
+attempt 0 failed: always
+attempt 1 failed: always
+gave up: always
+debounced 3
+w1 done 1
+w0 done 0
+w1 done 2
+w0 done 3
+[ 't0', 't1', 't2', 't3' ]
+[ 'fulfilled', 'rejected' ]
+[ 'p2', 'p1' ]
+b1
+a1
+sync after b()
+a2
+b3
+micro
+after await
+tick
+immediate
+timeout

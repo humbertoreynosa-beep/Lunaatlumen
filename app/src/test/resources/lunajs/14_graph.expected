@@ -1,0 +1,5 @@
+{ A: 0, B: 7, C: 9, D: 20, E: 20, F: 11 }
+A->C->F->E A->C->D
+[ 'A', 'B', 'C', 'F', 'D', 'E' ]
+[ 'core', 'lib', 'util', 'app' ]
+cycle at a

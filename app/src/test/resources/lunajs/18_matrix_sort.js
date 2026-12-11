@@ -1,0 +1,15 @@
+const mul = (A, B) => A.map(r => B[0].map((_, j) => r.reduce((s, v, k) => s + v * B[k][j], 0)));
+const T = M => M[0].map((_, j) => M.map(r => r[j])); const I = n => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
+const A = [[1, 2], [3, 4]]; console.log(mul(A, A), T([[1, 2, 3], [4, 5, 6]]), I(3), mul(A, I(2)));
+const mpow = (M, n) => n === 0 ? I(M.length) : n % 2 ? mul(M, mpow(M, n - 1)) : (h => mul(h, h))(mpow(M, n / 2)); console.log(mpow([[1, 1], [1, 0]], 30)[0][1]);
+const quick = a => a.length < 2 ? a : (([p, ...r]) => [...quick(r.filter(x => x < p)), p, ...quick(r.filter(x => x >= p))])(a);
+const merge = (a, b) => { const o = []; while (a.length && b.length) o.push(a[0] <= b[0] ? a.shift() : b.shift()); return [...o, ...a, ...b]; }; const msort = a => a.length < 2 ? a : merge(msort(a.slice(0, a.length >> 1)), msort(a.slice(a.length >> 1)));
+const bubble = a => { a = [...a]; for (let i = 0; i < a.length; i++) for (let j = 0; j < a.length - i - 1; j++) if (a[j] > a[j + 1]) [a[j], a[j + 1]] = [a[j + 1], a[j]]; return a; };
+const data = [38, 27, 43, 3, 9, 82, 10, 3, -5, 0]; console.log(quick(data), msort(data), bubble(data), [...data].sort((a, b) => a - b));
+const bsearch = (a, x) => { let lo = 0, hi = a.length - 1; while (lo <= hi) { const m = (lo + hi) >>> 1; if (a[m] === x) return m; a[m] < x ? lo = m + 1 : hi = m - 1; } return -1; }; console.log(bsearch([1, 3, 5, 7, 9, 11], 7), bsearch([1, 3], 4));
+const people = [{ n: "Zed", a: 30 }, { n: "Amy", a: 25 }, { n: "Bob", a: 30 }, { n: "Cat", a: 25 }]; console.log(people.sort((x, y) => y.a - x.a || x.n.localeCompare(y.n)).map(p => p.n + p.a).join(" "));
+const stableCheck = Array.from({ length: 20 }, (_, i) => ({ k: i % 3, i })).sort((a, b) => a.k - b.k).map(o => o.i).join(","); console.log(stableCheck);
+const deepEq = (a, b) => a === b || (typeof a === "object" && typeof b === "object" && a && b && Object.keys(a).length === Object.keys(b).length && Object.keys(a).every(k => deepEq(a[k], b[k]))); console.log(deepEq({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }), deepEq({ a: 1 }, { a: 2 }));
+const flatten = o => Object.entries(o).reduce((acc, [k, v]) => typeof v === "object" && v && !Array.isArray(v) ? { ...acc, ...Object.fromEntries(Object.entries(flatten(v)).map(([k2, v2]) => [k + "." + k2, v2])) } : { ...acc, [k]: v }, {}); console.log(flatten({ a: { b: { c: 1 }, d: [1, 2] }, e: null }));
+console.log(Array.from({ length: 12 }, (_, i) => "item" + i), Array.from({ length: 30 }, (_, i) => i * 3));
+console.log({ users: [{ id: 1, tags: ["a", "b"], profile: { name: "n", address: { city: "c", geo: { lat: 1, lng: 2 } } } }], total: 1, ok: true, nothing: null, missing: undefined, fn() {}, arrow: () => 1 });

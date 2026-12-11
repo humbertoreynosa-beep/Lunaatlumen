@@ -1,0 +1,332 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidLumenHandle(handle) {
+      return handle is string &&
+             handle.size() >= 2 &&
+             handle.size() <= 40 &&
+             handle.matches('^[a-z0-9]([a-z0-9.-]{0,38}[a-z0-9])?$') &&
+             !handle.matches('.*\\.\\..*');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidUserWorkspace(data, userId) {
+      let hasHandle = ('lumenHandle' in data) && data.lumenHandle != null;
+      let hasEmail = ('lumenEmail' in data) && data.lumenEmail != null;
+      return data.userId is string && data.userId == userId && data.userId.size() <= 128 &&
+             data.seeded is bool &&
+             (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 100)) &&
+             (!('contactEmail' in data) || data.contactEmail == null || (data.contactEmail is string && data.contactEmail.size() <= 254)) &&
+             ((!hasHandle && !hasEmail) || (
+               hasHandle && hasEmail &&
+               isValidLumenHandle(data.lumenHandle) &&
+               data.lumenEmail is string &&
+               data.lumenEmail.size() <= 64 &&
+               data.lumenEmail == data.lumenHandle + '@lumen.com'
+             )) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLumenAddressClaim(data, handle) {
+      return data.handle is string &&
+             data.handle == handle &&
+             isValidLumenHandle(data.handle) &&
+             data.email is string &&
+             data.email.size() <= 64 &&
+             data.email == handle + '@lumen.com' &&
+             data.ownerUid is string &&
+             data.ownerUid.size() >= 1 &&
+             data.ownerUid.size() <= 128 &&
+             isValidId(data.ownerUid) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNode(data) {
+      return data.kind is string && data.kind in ['folder', 'file'] &&
+             data.type is string && data.type in ['folder', 'doc', 'sheet', 'slides', 'code', 'image'] &&
+             ((data.kind == 'folder' && data.type == 'folder') || (data.kind == 'file' && data.type != 'folder')) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+             data.parent is string && data.parent.size() >= 1 && data.parent.size() <= 128 &&
+             isValidId(data.parent) &&
+             data.fav is bool &&
+             data.tags is list && data.tags.size() <= 15 &&
+             (data.tags.size() == 0 || (data.tags[0] is string && data.tags[0].size() <= 40)) &&
+             data.trashed is bool &&
+             (!('trashedAt' in data) || data.trashedAt == null || (data.trashedAt is int && data.trashedAt >= 0)) &&
+             data.opened is int && data.opened >= 0 &&
+             (!('preview' in data) || data.preview is map) &&
+             (!('content' in data) || data.content is map) &&
+             (!('history' in data) || (data.history is list && data.history.size() <= 15 && (data.history.size() == 0 || data.history[0] is map))) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMessage(data) {
+      return data.folder is string && data.folder in ['inbox', 'sent', 'drafts', 'trash'] &&
+             data.from is string && data.from.size() >= 1 && data.from.size() <= 200 &&
+             data.to is string && data.to.size() <= 300 &&
+             data.subject is string && data.subject.size() <= 300 &&
+             data.body is string && data.body.size() <= 20000 &&
+             data.unread is bool &&
+             data.sample is bool &&
+             data.sentAtMs is int && data.sentAtMs >= 0 &&
+             (!('starred' in data) || data.starred == null || data.starred is bool) &&
+             (!('senderUid' in data) || data.senderUid == null || isValidId(data.senderUid)) &&
+             (!('recipientHandle' in data) || data.recipientHandle == null || isValidLumenHandle(data.recipientHandle)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidContact(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+             (!('role' in data) || data.role == null || (data.role is string && data.role.size() <= 80)) &&
+             data.favorite is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- Collection Rules ---
+    match /lumenAddresses/{handle} {
+      // Single-doc lookup permits checking availability during transactions; listing is blocked to prevent scraping.
+      allow get: if isSignedIn() && isValidLumenHandle(handle);
+      allow list: if false;
+
+      // Creation only succeeds if doc does not yet exist and ownerUid matches the caller.
+      allow create: if isSignedIn() &&
+                       isValidLumenHandle(handle) &&
+                       incoming().keys().hasAll(['handle', 'email', 'ownerUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['handle', 'email', 'ownerUid', 'createdAt', 'updatedAt']) &&
+                       isValidLumenAddressClaim(incoming(), handle) &&
+                       incoming().ownerUid == request.auth.uid;
+
+      // Only the existing owner can refresh metadata while keeping handle/email/ownerUid/createdAt immutable.
+      allow update: if isSignedIn() &&
+                       isValidLumenHandle(handle) &&
+                       existing().ownerUid == request.auth.uid &&
+                       incoming().ownerUid == existing().ownerUid &&
+                       incoming().handle == existing().handle &&
+                       incoming().email == existing().email &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidLumenAddressClaim(incoming(), handle) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidLumenHandle(handle) &&
+                       existing().ownerUid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'seeded', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'seeded', 'displayName', 'contactEmail', 'lumenHandle', 'lumenEmail', 'createdAt', 'updatedAt']) &&
+                       isValidUserWorkspace(incoming(), userId) &&
+                       (
+                         !('lumenHandle' in incoming()) || incoming().lumenHandle == null ||
+                         getAfter(/databases/$(database)/documents/lumenAddresses/$(incoming().lumenHandle)).data.ownerUid == userId
+                       );
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserWorkspace(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'displayName', 'contactEmail', 'lumenHandle', 'lumenEmail', 'updatedAt']) &&
+                       (
+                         !('lumenHandle' in incoming()) || incoming().lumenHandle == null ||
+                         !('lumenHandle' in incoming().diff(existing()).affectedKeys()) ||
+                         getAfter(/databases/$(database)/documents/lumenAddresses/$(incoming().lumenHandle)).data.ownerUid == userId
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /nodes/{nodeId} {
+        allow get: if isOwner(userId) && isValidId(nodeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(nodeId) &&
+                         incoming().keys().hasAll(['kind', 'type', 'name', 'parent', 'fav', 'tags', 'trashed', 'opened', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['kind', 'type', 'name', 'parent', 'fav', 'tags', 'trashed', 'trashedAt', 'opened', 'preview', 'content', 'history', 'createdAt', 'updatedAt']) &&
+                         isValidNode(incoming()) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(nodeId) &&
+                         isValidNode(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().kind == existing().kind &&
+                         incoming().type == existing().type &&
+                         (
+                           // Action: Save lightweight preview / opened timestamp
+                           incoming().diff(existing()).affectedKeys().hasOnly(['preview', 'opened', 'updatedAt']) ||
+                           // Action: Save edited file content / history / preview / opened timestamp
+                           incoming().diff(existing()).affectedKeys().hasOnly(['content', 'history', 'preview', 'opened', 'updatedAt']) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly(['content', 'history', 'opened', 'updatedAt']) ||
+                           // Action: Rename / favorite / tags / mark opened
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'fav', 'tags', 'opened', 'updatedAt']) ||
+                           // Action: Move to folder
+                           incoming().diff(existing()).affectedKeys().hasOnly(['parent', 'name', 'updatedAt']) ||
+                           // Action: Trash or restore
+                           incoming().diff(existing()).affectedKeys().hasOnly(['trashed', 'trashedAt', 'parent', 'name', 'updatedAt']) ||
+                           // Action: Full document update preserving immutable kind/type/createdAt
+                           incoming().diff(existing()).affectedKeys().hasOnly(['name', 'parent', 'fav', 'tags', 'trashed', 'trashedAt', 'opened', 'preview', 'content', 'history', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(nodeId);
+
+        match /payload/{payloadId} {
+          allow get, list: if isOwner(userId) && isValidId(nodeId) && isValidId(payloadId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(nodeId) &&
+                           payloadId == 'current' &&
+                           incoming().keys().hasAll(['content', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['content', 'updatedAt']) &&
+                           incoming().content is map &&
+                           incoming().updatedAt is timestamp &&
+                           incoming().updatedAt <= request.time &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/nodes/$(nodeId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(nodeId) &&
+                           payloadId == 'current' &&
+                           incoming().keys().hasAll(['content', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['content', 'updatedAt']) &&
+                           incoming().content is map &&
+                           incoming().updatedAt is timestamp &&
+                           incoming().updatedAt <= request.time &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(nodeId) && isValidId(payloadId);
+        }
+
+        match /revisions/{revId} {
+          allow get, list: if isOwner(userId) && isValidId(nodeId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(nodeId) &&
+                           isValidId(revId) &&
+                           incoming().keys().hasAll(['t', 'kind', 'content', 'createdAt']) &&
+                           incoming().keys().hasOnly(['t', 'kind', 'content', 'createdAt']) &&
+                           incoming().t is int && incoming().t >= 0 &&
+                           incoming().kind is string && incoming().kind in ['snapshot', 'original'] &&
+                           incoming().content is map &&
+                           incoming().createdAt is timestamp &&
+                           incoming().createdAt <= request.time &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/nodes/$(nodeId));
+
+          allow update: if false;
+
+          allow delete: if isOwner(userId) && isValidId(nodeId) && isValidId(revId);
+        }
+      }
+
+      match /messages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(messageId) &&
+                         isValidMessage(incoming()) &&
+                         incoming().keys().hasAll(['folder', 'from', 'to', 'subject', 'body', 'unread', 'sample', 'sentAtMs', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['folder', 'from', 'to', 'subject', 'body', 'unread', 'sample', 'sentAtMs', 'starred', 'senderUid', 'recipientHandle', 'createdAt', 'updatedAt']) &&
+                         (
+                           // Action A: Mailbox owner creates draft, sent copy, or seeded inbox item
+                           (
+                             isOwner(userId) &&
+                             (!('senderUid' in incoming()) || incoming().senderUid == null || incoming().senderUid == request.auth.uid) &&
+                             existsAfter(/databases/$(database)/documents/users/$(userId))
+                           ) ||
+                           // Action B: Verified authenticated sender delivers an unread message to recipient's @lumen.com inbox
+                           (
+                             isSignedIn() &&
+                             incoming().folder == 'inbox' &&
+                             incoming().unread == true &&
+                             incoming().sample == false &&
+                             (!('starred' in incoming()) || incoming().starred == false) &&
+                             ('senderUid' in incoming()) &&
+                             incoming().senderUid == request.auth.uid &&
+                             ('recipientHandle' in incoming()) &&
+                             incoming().recipientHandle is string &&
+                             isValidLumenHandle(incoming().recipientHandle) &&
+                             incoming().to == incoming().recipientHandle + '@lumen.com' &&
+                             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                             ('lumenEmail' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) &&
+                             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.lumenEmail == incoming().from &&
+                             exists(/databases/$(database)/documents/lumenAddresses/$(incoming().recipientHandle)) &&
+                             get(/databases/$(database)/documents/lumenAddresses/$(incoming().recipientHandle)).data.ownerUid == userId &&
+                             exists(/databases/$(database)/documents/users/$(userId))
+                           )
+                         );
+
+        allow update: if isOwner(userId) &&
+                         isValidId(messageId) &&
+                         isValidMessage(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().sample == existing().sample &&
+                         (!('senderUid' in incoming()) || incoming().senderUid == null || incoming().senderUid == request.auth.uid || (('senderUid' in existing()) && incoming().senderUid == existing().senderUid)) &&
+                         (
+                           // Action: Mark read/unread, star/unstar, restore, or move to trash
+                           incoming().diff(existing()).affectedKeys().hasOnly(['folder', 'unread', 'starred', 'updatedAt']) ||
+                           // Action: Edit draft / update message before send
+                           incoming().diff(existing()).affectedKeys().hasOnly(['folder', 'from', 'to', 'subject', 'body', 'unread', 'starred', 'sentAtMs', 'senderUid', 'recipientHandle', 'updatedAt'])
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+
+      match /contacts/{contactId} {
+        allow get: if isOwner(userId) && isValidId(contactId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(contactId) &&
+                         incoming().keys().hasAll(['name', 'email', 'favorite', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['name', 'email', 'role', 'favorite', 'createdAt', 'updatedAt']) &&
+                         isValidContact(incoming()) &&
+                         existsAfter(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(contactId) &&
+                         isValidContact(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'favorite', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(contactId);
+      }
+    }
+  }
+}

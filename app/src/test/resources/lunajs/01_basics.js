@@ -1,0 +1,10 @@
+const a = 5, b = 3; console.log(a + b, a - b, a * b, a / b, a % b, a ** b);
+console.log(0.1 + 0.2, 1/3, -0, 1e21, 1e-7, 123456789012345680000, 2**53);
+console.log("a" + 1, 1 + "2", "3" * "4", [] + [], [1,2] + [3], {} + "x", null + 1, undefined + 1, true + true);
+console.log(typeof 1, typeof "s", typeof null, typeof undefined, typeof {}, typeof [], typeof (() => 1), typeof Symbol);
+console.log(1 == "1", 1 === "1", null == undefined, null === undefined, NaN == NaN, [1] == 1, "0" == false);
+console.log(7 & 3, 7 | 8, 7 ^ 2, ~5, 1 << 4, -16 >> 2, -16 >>> 28);
+let x = 10; x += 5; x -= 3; x *= 2; x /= 4; x %= 4; x **= 2; console.log(x);
+let n = null; n ??= 4; let m = 0; m ||= 9; let k = 1; k &&= 7; console.log(n, m, k);
+console.log(parseInt("42px"), parseInt("0x1f"), parseFloat("3.14abc"), Number("  12 "), Number(""), Number("abc"), +"1e3");
+console.log((255).toString(16), (255).toString(2), (0.5).toString(2), (1234.5678).toFixed(2), (0.000001234).toString(), (1e21).toString());

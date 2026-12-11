@@ -1,0 +1,15 @@
+const slugify = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+const camel = s => s.replace(/[-_\s]+(.)?/g, (_, c) => c ? c.toUpperCase() : ""); const snake = s => s.replace(/([a-z0-9])([A-Z])/g, "$1_$2").toLowerCase();
+const title = s => s.split(/\s+/).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join(" ");
+console.log(slugify("  Héllo, Wörld! It's 2024 "), camel("foo-bar_baz qux"), snake("someVariableName2Go"), title("the qUICK brown fox"));
+const wordFreq = t => Object.entries(t.toLowerCase().match(/\b[a-z']+\b/g).reduce((m, w) => (m[w] = (m[w] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3);
+console.log(wordFreq("the cat and the hat and the bat sat"));
+const rle = s => s.replace(/(.)\1*/g, (m, c) => c + m.length), unrle = s => s.replace(/(.)(\d+)/g, (_, c, n) => c.repeat(+n)); console.log(rle("aaabccdddd"), unrle(rle("aaabccdddd")));
+const roman = n => [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((o, [v, s]) => { while (n >= v) { o += s; n -= v; } return o; }, ""); console.log([1994, 2024, 4, 49].map(roman));
+const isPal = s => { const c = s.toLowerCase().replace(/[^a-z0-9]/g, ""); return c === [...c].reverse().join(""); }; console.log(isPal("A man, a plan, a canal: Panama"), isPal("nope"));
+const wrap = (s, w) => s.split(" ").reduce((ls, word) => { const l = ls[ls.length - 1]; if ((l + " " + word).trim().length <= w) ls[ls.length - 1] = (l + " " + word).trim(); else ls.push(word); return ls; }, [""]); console.log(wrap("the quick brown fox jumps over the lazy dog", 12));
+const sieve = n => { const p = Array(n + 1).fill(true); p[0] = p[1] = false; for (let i = 2; i * i <= n; i++) if (p[i]) for (let j = i * i; j <= n; j += i) p[j] = false; return p.reduce((a, v, i) => v ? [...a, i] : a, []); }; console.log(sieve(50));
+const fmt = n => n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); console.log(fmt(1234567.891), fmt(12), fmt(-9876543.2));
+console.log("%s is %d years and %i, %f, %j %%", "Bob", 42.5, 42.9, "1.5", { a: 1 }, "extra");
+console.log([3, 20, 100].sort(), ["é", "e", "z", "a"].sort(), ["é", "e", "z", "a"].sort((a, b) => a.localeCompare(b)));
+console.log(Number("1_000"), 0.1 * 3, 9007199254740993, 1 / 3 * 3, (123.456).toPrecision(4), (0.00001234).toPrecision(2), 1.7976931348623157e308);

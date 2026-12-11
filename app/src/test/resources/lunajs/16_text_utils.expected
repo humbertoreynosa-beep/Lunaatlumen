@@ -1,0 +1,15 @@
+hello-world-it-s-2024 fooBarBazQux some_variable_name2_go The Quick Brown Fox
+[ [ 'the', 3 ], [ 'and', 2 ], [ 'bat', 1 ] ]
+a3b1c2d4 aaabccdddd
+[ 'MCMXCIV', 'MMXXIV', 'IV', 'XLIX' ]
+true false
+[ 'the quick', 'brown fox', 'jumps over', 'the lazy dog' ]
+[
+   2,  3,  5,  7, 11, 13,
+  17, 19, 23, 29, 31, 37,
+  41, 43, 47
+]
+1,234,567.89 12.00 -9,876,543.20
+Bob is 42.5 years and 42, 1.5, {"a":1} % extra
+[ 100, 20, 3 ] [ 'a', 'e', 'z', 'é' ] [ 'a', 'e', 'é', 'z' ]
+NaN 0.30000000000000004 9007199254740992 1 123.5 0.000012 1.7976931348623157e+308

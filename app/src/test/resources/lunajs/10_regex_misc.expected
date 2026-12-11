@@ -1,0 +1,17 @@
+2024-05-17 2024 3 4
+[ 'ab@0', 'a@3', 'ab@5' ]
+true true a2b4 [ '1', '2', '3' ]
+120 Hi 2 true E
+3 -2 0 -4 -1 5 3 -Infinity 1 0
+true false true p false 1,234,567.891
+1970-01-01T00:00:00.000Z 3 1582977600000 949363200000
+false true -1 true false
+in block
+function undefined object
+[
+   1000, 2000, 3000,
+   4000, 5000, 6000,
+   7000, 8000, 9000,
+  10000
+] 100 2 2
+[ 'undefined', 'null', 'NaN', '0', 'false' ] [ true, true, true ] false

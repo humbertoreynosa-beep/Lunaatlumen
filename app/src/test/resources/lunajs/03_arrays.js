@@ -1,0 +1,13 @@
+const a = [5, 1, 4, 2, 3];
+console.log(a.map(x => x * 2), a.filter(x => x > 2), a.reduce((s, x) => s + x, 0), a.slice().sort(), a.slice().sort((x, y) => y - x));
+console.log([10, 9, 1, 100].sort(), ["b", "a", "C"].sort(), [3, undefined, 1].sort());
+console.log(a.indexOf(4), a.includes(9), a.find(x => x > 3), a.findIndex(x => x > 3), a.findLast(x => x < 4), a.some(x => x > 4), a.every(x => x > 0));
+const b = [1, 2, 3, 4, 5]; console.log(b.splice(1, 2), b, b.splice(-1), b, b.splice(1, 0, "x", "y"), b);
+console.log([1, [2, [3, [4]]]].flat(), [1, [2, [3, [4]]]].flat(Infinity), [1, 2].flatMap(x => [x, x * 10]));
+console.log([1, 2, 3].join("-"), [null, undefined, 1].join(), Array.from({ length: 3 }, (_, i) => i * i), Array.of(7, 8), Array(3).fill(0), new Array(2, 3));
+console.log([1, 2, 3].reverse(), [1, 2, 3].concat([4], 5, [[6]]), [..."ab", ...[1, 2]], Array.isArray([]), [1, 2, 3].at(-1));
+const [p, q = 10, ...r] = [1, undefined, 3, 4]; console.log(p, q, r);
+console.log([3, 1, 2].toSorted(), [1, 2, 3].toReversed(), Object.entries(["a", "b"]));
+const big = Array.from({ length: 8 }, (_, i) => i); console.log(big);
+console.log([1, 2, 3].lastIndexOf(3), [[1, 2], [3]].map(([a, b = 0]) => a + b), [1, 2, 3].reduceRight((s, x) => s + x));
+const arr2 = [1, 2, 3]; arr2.length = 1; console.log(arr2, arr2.length); arr2[3] = 9; console.log(arr2.length);

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="luna_remote" />
+    <exclude domain="file" path="luna_models" />
+    <exclude domain="file" path="luna_plugins" />
+    <exclude domain="file" path="luna_ledger" />
+    <exclude domain="file" path="luna_director_journal" />
+    <exclude domain="file" path="luna_local_memory" />
+    <exclude domain="file" path="luna_orders" />
+    <exclude domain="sharedpref" path="com.google.firebase.appcheck.debug.store." />
+</full-backup-content>

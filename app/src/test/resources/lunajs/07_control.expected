@@ -1,0 +1,30 @@
+0 0
+1 0
+5
+three
+four
+d
+a-fall
+a
+b
+h
+i
+1 a
+2 b
+1
+2
+string 0
+string 1
+fin
+try
+fin2
+caught x
+TypeError Cannot read properties of null (reading 'x')
+ReferenceError: undefinedVar is not defined
+Assignment to constant variable.
+Cannot read properties of undefined (reading 'b')
+Reduce of empty array with no initial value
+RangeError Invalid array length
+[ 1, undefined, 3 ] no binding
+1 2 3 x 0 
+2 undefined 3

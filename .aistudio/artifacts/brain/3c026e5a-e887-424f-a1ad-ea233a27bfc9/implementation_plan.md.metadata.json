@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation plan for Luna.OsX External Display Desktop Mode (windowed glass desktop shell with taskbar and cursor) paired with a phone-only Trackpad + compact QWERTY keyboard controller, auto-detected via DisplayManager and previewable via Settings.",
+  "updatedAt": "2026-11-17T15:34:51.796860093Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

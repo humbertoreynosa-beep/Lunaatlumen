@@ -1,0 +1,4 @@
+[ 'c', 'a', 'd' ] undefined 1 3 { hits: 2, misses: 1, ratio: 0.667 }
+RangeError capacity must be a positive integer true
+RangeError: capacity must be a positive integer
+LRUCache { hits: 2, misses: 1 } {"hits":2,"misses":1} [ 'hits', 'misses' ]

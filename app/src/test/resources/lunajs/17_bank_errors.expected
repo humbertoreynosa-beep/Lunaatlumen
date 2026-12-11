@@ -1,0 +1,11 @@
+20 50 1 2 [
+  { type: 'dep', n: 100 },
+  { type: 'wd', n: 30 },
+  { type: 'wd', n: 50 }
+]
+InsufficientFunds | Need 1000, have 20 | true true 1000
+TypeError | amount must be positive | false true undefined
+InsufficientFunds | Need 51, have 50 | true true 51
+TypeError | a.nope is not a function | false true undefined
+[ 'name', 'need', 'have' ] {"name":"InsufficientFunds","need":1,"have":0} InsufficientFunds: Need 1, have 0 string InsufficientFunds: Need 1, have 0
+Account { id: 1, owner: 'ann' }

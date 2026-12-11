@@ -1,0 +1,306 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Root user profile and workspace metadata document for an authenticated Google user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID matching the document ID."
+        },
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether initial sample Lumen files and demo mail have been seeded."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional user display name."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Optional Google account email associated with the signed-in user."
+        },
+        "lumenHandle": {
+          "type": "string",
+          "description": "Unique lowercase workspace mail handle reserved under /lumenAddresses/{handle}."
+        },
+        "lumenEmail": {
+          "type": "string",
+          "description": "Full unique @lumen.com email address matching {lumenHandle}@lumen.com."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when profile/workspace is created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on profile/workspace updates."
+        }
+      },
+      "required": ["userId", "seeded", "createdAt", "updatedAt"]
+    },
+    "LumenAddressClaim": {
+      "title": "LumenAddressClaim",
+      "description": "Atomic reservation lock guaranteeing global uniqueness for each @lumen.com workspace email handle.",
+      "type": "object",
+      "properties": {
+        "handle": {
+          "type": "string",
+          "description": "Canonical lowercase handle matching the document ID (2-40 chars, [a-z0-9.-])."
+        },
+        "email": {
+          "type": "string",
+          "description": "Canonical full email address equal to {handle}@lumen.com."
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase UID of the user who owns this @lumen.com address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() when claimed."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on claim updates."
+        }
+      },
+      "required": ["handle", "email", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "LumenNode": {
+      "title": "LumenNode",
+      "description": "Lightweight virtual file system node (folder or file: doc, sheet, slides, code, image) with compact preview metadata; heavy content and revision history live in subcollections.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["folder", "file"],
+          "description": "Node kind distinguishing folders from files."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["folder", "doc", "sheet", "slides", "code", "image"],
+          "description": "Lumen content module type."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display filename or folder name."
+        },
+        "parent": {
+          "type": "string",
+          "description": "Parent folder node ID or 'root'."
+        },
+        "fav": {
+          "type": "boolean",
+          "description": "Whether starred as a favorite."
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list (max 15) of string tag labels."
+        },
+        "trashed": {
+          "type": "boolean",
+          "description": "Whether node is currently in Trash."
+        },
+        "trashedAt": {
+          "type": "integer",
+          "description": "Optional epoch millis when moved to Trash."
+        },
+        "opened": {
+          "type": "integer",
+          "description": "Epoch millis when the file was last opened."
+        },
+        "preview": {
+          "type": "object",
+          "description": "Compact card preview summary (text snippet, 3x3 cells, deck title/count, or tiny image thumbnail)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": ["kind", "type", "name", "parent", "fav", "tags", "trashed", "opened", "createdAt", "updatedAt"]
+    },
+    "NodePayload": {
+      "title": "NodePayload",
+      "description": "Current document body stored under /nodes/{nodeId}/payload/current so node listings stay small.",
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "object",
+          "description": "Module-specific content map (html, cells, slides, text/lang, or dataUrl)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated when content changes."
+        }
+      },
+      "required": ["content", "updatedAt"]
+    },
+    "NodeRevision": {
+      "title": "NodeRevision",
+      "description": "Immutable version snapshot or original image backup stored under /nodes/{nodeId}/revisions/{revId}.",
+      "type": "object",
+      "properties": {
+        "t": {
+          "type": "integer",
+          "description": "Revision epoch millis."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["snapshot", "original"],
+          "description": "Revision type: periodic snapshot or preserved original image."
+        },
+        "content": {
+          "type": "object",
+          "description": "Captured content map."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation."
+        }
+      },
+      "required": ["t", "kind", "content", "createdAt"]
+    },
+    "MailMessage": {
+      "title": "MailMessage",
+      "description": "An email message inside a user's Lumen Mail folder supporting both in-app @lumen.com delivery and external mailto handoff.",
+      "type": "object",
+      "properties": {
+        "folder": {
+          "type": "string",
+          "enum": ["inbox", "sent", "drafts", "trash"],
+          "description": "Mailbox folder."
+        },
+        "from": {
+          "type": "string",
+          "description": "Sender label or @lumen.com email address."
+        },
+        "to": {
+          "type": "string",
+          "description": "Recipient email address."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Email subject line."
+        },
+        "body": {
+          "type": "string",
+          "description": "Plain text email body."
+        },
+        "unread": {
+          "type": "boolean",
+          "description": "Whether the message is unread."
+        },
+        "sample": {
+          "type": "boolean",
+          "description": "Whether this message is pre-seeded sample data."
+        },
+        "starred": {
+          "type": "boolean",
+          "description": "Whether the message is starred by the user."
+        },
+        "senderUid": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the sender when sent or delivered via Lumen Mail."
+        },
+        "recipientHandle": {
+          "type": "string",
+          "description": "Canonical lowercase @lumen.com handle of the in-app recipient."
+        },
+        "sentAtMs": {
+          "type": "integer",
+          "description": "Display timestamp in epoch milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": ["folder", "from", "to", "subject", "body", "unread", "sample", "sentAtMs", "createdAt", "updatedAt"]
+    },
+    "LumenContact": {
+      "title": "LumenContact",
+      "description": "Private workspace contact entry for quick sharing and emailing from natural-language commands or Mail.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Contact display name."
+        },
+        "email": {
+          "type": "string",
+          "description": "Contact @lumen.com or external email address."
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional role or team label."
+        },
+        "favorite": {
+          "type": "boolean",
+          "description": "Whether pinned as a frequent contact."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on create/update."
+        }
+      },
+      "required": ["name", "email", "favorite", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Per-user profile and workspace root document owning files, folders, and mailbox subcollections."
+    },
+    "/lumenAddresses/{handle}": {
+      "schema": { "$ref": "#/entities/LumenAddressClaim" },
+      "description": "Global unique reservation registry mapping each @lumen.com handle to its owning Firebase UID."
+    },
+    "/users/{userId}/nodes/{nodeId}": {
+      "schema": { "$ref": "#/entities/LumenNode" },
+      "description": "Virtual file system nodes belonging to the authenticated user."
+    },
+    "/users/{userId}/nodes/{nodeId}/payload/{payloadId}": {
+      "schema": { "$ref": "#/entities/NodePayload" },
+      "description": "Current file payload body separated from node metadata."
+    },
+    "/users/{userId}/nodes/{nodeId}/revisions/{revId}": {
+      "schema": { "$ref": "#/entities/NodeRevision" },
+      "description": "Immutable file version snapshots and original image backups."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/MailMessage" },
+      "description": "Mailbox messages belonging to the authenticated user."
+    },
+    "/users/{userId}/contacts/{contactId}": {
+      "schema": { "$ref": "#/entities/LumenContact" },
+      "description": "Saved contacts belonging to the authenticated user."
+    }
+  }
+}

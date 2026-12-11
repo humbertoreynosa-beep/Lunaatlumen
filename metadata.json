@@ -1,0 +1,6 @@
+{
+  "name": "Luna.OsX",
+  "description": "Luna.OsX: a mobile development environment for AI. An agent that plans, edits, runs and verifies code, with your choice of model.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

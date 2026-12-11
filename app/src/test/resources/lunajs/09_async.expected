@@ -1,0 +1,17 @@
+start
+sync
+micro
+macro
+A
+B C
+caught boom
+fast
+[
+  { status: 'fulfilled', value: 1 },
+  { status: 'rejected', reason: 'no' }
+]
+any-ok
+flattened
+[ 't1', 't2' ]
+done
+finally
