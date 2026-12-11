@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090a12">
+    <meta
+      name="description"
+      content="Luna.OsX is an AI development environment for your phone. Set a goal, review the plan, and build with approval at every step."
+    >
+    <title>Luna.OsX — Build with your AI</title>
+    <link rel="icon" href="assets/luna-emblem.jpg" type="image/jpeg">
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f3f0ff;
+        --muted: #aaa5bd;
+        --line: rgb(202 185 255 / 16%);
+        --violet: #c4a8ff;
+        --mint: #a4f3d0;
+        --panel: rgb(22 21 37 / 82%);
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background:
+          radial-gradient(ellipse at 75% 4%, rgb(100 76 172 / 25%), transparent 42rem),
+          radial-gradient(ellipse at 8% 44%, rgb(38 87 95 / 14%), transparent 32rem),
+          #090a12;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+
+      a { color: inherit; }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin-inline: auto; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; padding-block: 24px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; letter-spacing: .04em; }
+      .brand img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+      .topbar a, .text-link { color: var(--muted); text-decoration: none; }
+      .topbar a:hover, .text-link:hover { color: var(--ink); }
+      .hero {
+        display: grid;
+        grid-template-columns: 1.1fr .9fr;
+        gap: 56px;
+        align-items: center;
+        min-height: 590px;
+        padding-block: 68px 88px;
+      }
+      .eyebrow { color: var(--mint); font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+      h1 { max-width: 720px; margin: 18px 0; font-size: clamp(3rem, 7vw, 5.7rem); line-height: .98; letter-spacing: -.065em; }
+      h1 span { color: var(--violet); }
+      .lead { max-width: 590px; color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.22rem); }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+      .button {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 46px; padding: 0 19px; border: 1px solid var(--line); border-radius: 999px;
+        text-decoration: none; font-weight: 650;
+      }
+      .button.primary { color: #171126; background: var(--violet); border-color: var(--violet); }
+      .button:hover { transform: translateY(-1px); }
+      .art {
+        position: relative; display: grid; place-items: center; min-height: 390px;
+        overflow: hidden; border: 1px solid var(--line); border-radius: 28px;
+        background: linear-gradient(145deg, rgb(41 35 65 / 85%), rgb(13 17 26 / 80%));
+        box-shadow: 0 28px 90px rgb(0 0 0 / 35%);
+      }
+      .art::before { position: absolute; inset: 0; content: ""; background: url("assets/epoch-horizon.jpg") center / cover; opacity: .31; }
+      .art img { position: relative; width: min(76%, 340px); aspect-ratio: 1; object-fit: cover; border-radius: 50%; filter: drop-shadow(0 0 48px rgb(163 132 255 / 30%)); }
+      .art-label { position: absolute; z-index: 1; bottom: 20px; left: 22px; color: #e6defd; font-size: .82rem; letter-spacing: .12em; text-transform: uppercase; }
+      .section { padding-block: 72px; border-top: 1px solid var(--line); }
+      .section-heading { max-width: 660px; margin-bottom: 30px; }
+      h2 { margin: 0 0 10px; font-size: clamp(1.8rem, 4vw, 2.7rem); letter-spacing: -.04em; }
+      .section-heading p, .card p, .step p { color: var(--muted); }
+      .steps, .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .step, .card {
+        padding: 22px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel);
+      }
+      .step strong { display: block; margin-bottom: 8px; color: var(--violet); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+      .step p, .card p { margin: 0; font-size: .95rem; }
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+      .note { margin-top: 20px; color: var(--muted); font-size: .88rem; }
+      footer { display: flex; justify-content: space-between; gap: 18px; padding-block: 28px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .87rem; }
+
+      @media (max-width: 760px) {
+        .hero { grid-template-columns: 1fr; gap: 32px; min-height: auto; padding-block: 54px 64px; }
+        .art { min-height: 300px; }
+        .steps { grid-template-columns: repeat(2, 1fr); }
+        .cards { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 460px) {
+        .wrap { width: min(100% - 28px, 1120px); }
+        .topbar { padding-block: 18px; }
+        .steps { grid-template-columns: 1fr; }
+        footer { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar wrap">
+      <a class="brand" href="./" aria-label="Luna.OsX home">
+        <img src="assets/luna-emblem.jpg" alt="">
+        <span>LUNA.OSX</span>
+      </a>
+      <a href="https://github.com/humbertoreynosa-beep/Lunaatlumen">Repository</a>
+    </header>
+
+    <main>
+      <section class="hero wrap">
+        <div>
+          <div class="eyebrow">Your AI development environment</div>
+          <h1>Build with your <span>AI.</span></h1>
+          <p class="lead">
+            Give Luna a goal. Review the plan, watch code take shape, and verify the result —
+            with you steering and approving the work.
+          </p>
+          <div class="actions">
+            <a class="button primary" href="https://github.com/humbertoreynosa-beep/Lunaatlumen">Explore the project</a>
+            <a class="button" href="https://github.com/humbertoreynosa-beep/Lunaatlumen/blob/main/docs/VISION.md">Product vision</a>
+          </div>
+        </div>
+        <div class="art" role="img" aria-label="Luna core artwork against an atmospheric horizon">
+          <img src="assets/luna-core.jpg" alt="">
+          <span class="art-label">A workspace for making things</span>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <div class="section-heading">
+          <div class="eyebrow">The development loop</div>
+          <h2>From idea to verified change.</h2>
+          <p>Luna keeps the work visible: propose a plan, make changes, run checks, and keep an accountable record.</p>
+        </div>
+        <div class="steps">
+          <article class="step"><strong>01 · Goal</strong><p>Describe a task or queue an order in Luna chat.</p></article>
+          <article class="step"><strong>02 · Plan</strong><p>Review the proposed edits, commands, and capability calls.</p></article>
+          <article class="step"><strong>03 · Build</strong><p>Work in the on-device workspace with code, files, and terminal tools.</p></article>
+          <article class="step"><strong>04 · Verify</strong><p>Run tests, inspect diffs, and track approvals and results.</p></article>
+        </div>
+      </section>
+
+      <section class="section wrap">
+        <div class="section-heading">
+          <div class="eyebrow">Made for focused work</div>
+          <h2>The tools around the agent.</h2>
+        </div>
+        <div class="cards">
+          <article class="card"><h3>Luna</h3><p>Agent chat, queued work, and autonomy controls with approval gates.</p></article>
+          <article class="card"><h3>Code</h3><p>Editor, multi-pane terminal, GitHub tools, REPL, and code analysis.</p></article>
+          <article class="card"><h3>Files &amp; Activity</h3><p>Workspace snapshots, diffs, execution history, approvals, and diagnostics.</p></article>
+        </div>
+        <p class="note">This page is a project overview, not a running Android demo. Luna.OsX is an Android application.</p>
+      </section>
+    </main>
+
+    <footer class="wrap">
+      <span>Luna.OsX · Android AI development environment</span>
+      <a class="text-link" href="https://github.com/humbertoreynosa-beep/Lunaatlumen">View source on GitHub</a>
+    </footer>
+  </body>
+</html>
